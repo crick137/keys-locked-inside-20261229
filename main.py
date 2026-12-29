@@ -12,6 +12,7 @@ ENTRY = (
 
 
 def validate(entry: str) -> None:
+    # Non-empty, no edge whitespace, 1-200 chars, single line.
     if not entry.strip():
         raise ValueError("entry must not be empty or whitespace-only")
     if entry != entry.strip():
@@ -42,6 +43,12 @@ def main() -> None:
             pass
         raise
     os.chmod(path, 0o644)
+    # Read back and verify the written entry matches exactly.
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != ENTRY:
+        raise ValueError("written entry does not match ENTRY")
+    validate(written)
 
 
 if __name__ == "__main__":
